@@ -4,61 +4,64 @@ Ext.define('Tualo.tualojs.data.calculation.field.ListenpreisVK', {
         'data.field.tualo_calculation_listenpreis_vk'
     ],
 
-
+    queries: new WeakMap(),
 
     convert: function (currentValue, record) {
-        let me = this;
-        let doQuery = true;
+        const artikel = record.get('artikel');
+        const previousQuery = this.queries.get(record);
 
-        console.log('***ListenpreisVK convert start', currentValue, record);
-        //if (me.lastQuery != record.get('id') + ' ' + record.get('artikel'))
-        if (!Ext.isEmpty(record.get('artikel'))) {
-            if (typeof record.modified == 'undefined') return currentValue;
-            if (record.modified) {
+        if (previousQuery && previousQuery.artikel !== artikel) {
+            this.queries.delete(record);
+        }
 
-                let artikel = record.get('artikel');
-                let postData = {
-                    header: {},
-                    position: record.getData({ serialize: true })
-                }
-                let fn = async () => {
-                    let request = await fetch('./dr/calculation/listenpreis_vk', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(postData)
-                    });
-                    if (!request.ok) {
-                        Ext.toast({
-                            html: 'Fehler beim Abrufen ' + artikel + ' Daten',
-                            title: 'Fehler',
-                            width: 200,
-                            align: 't'
-                        });
-                        return;
-                    }
-                    let responseData = await request.json();
-                    if (!responseData.success) {
-                        let msg = responseData.msg;
-                        if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-                        Ext.toast({
-                            html: msg,
-                            title: 'Fehler',
-                            width: 200,
-                            align: 't'
-                        });
-                        return;
-                    }
-                    me.lastQuery = record.get('id') + ' ' + artikel;
-
-
-                    record.set('listenpreis_vk', responseData.value * 1.0);
-                };
-                fn();
-            }
+        if (!Ext.isEmpty(artikel) && record.modified &&
+            (!previousQuery || previousQuery.artikel !== artikel)) {
+            const query = { artikel: artikel };
+            this.queries.set(record, query);
+            this.fetchPrice(record, query);
         }
         return currentValue;
+    },
+
+    fetchPrice: async function (record, query) {
+        const artikel = query.artikel;
+        const isCurrent = () => this.queries.get(record) === query && record.get('artikel') === artikel;
+        let responseData;
+
+        try {
+            const request = await fetch('./dr/calculation/listenpreis_vk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    header: {},
+                    position: record.getData({ serialize: true })
+                })
+            });
+            if (!request.ok) {
+                throw new Error('Fehler beim Abrufen der Daten für ' + artikel + ' (HTTP ' + request.status + ')');
+            }
+            responseData = await request.json();
+            if (!responseData.success) {
+                throw new Error(responseData.msg || 'Leider ist ein unbekannter Fehler aufgetreten.');
+            }
+        } catch (error) {
+            if (isCurrent()) {
+                this.queries.delete(record);
+                Ext.toast({
+                    html: error.message,
+                    title: 'Fehler',
+                    width: 200,
+                    align: 't'
+                });
+            }
+            return;
+        }
+
+        if (isCurrent()) {
+            record.set('listenpreis_vk', responseData.value * 1.0);
+        }
     },
 
     critical: true,
