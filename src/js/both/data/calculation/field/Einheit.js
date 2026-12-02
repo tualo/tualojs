@@ -5,87 +5,73 @@ Ext.define('Tualo.tualojs.data.calculation.field.Einheit', {
     alias: [
         'data.field.tualo_calculation_einheit'
     ],
-    lastQuery: null,
-
     constructor: function (config) {
+        this.articleByRecord = new WeakMap();
         this.callParent([config]);
-        this.gatherData();
     },
-    gatherData: async function (record) {
-        let request = await fetch('./ds/view_artikelgruppen_einheit/read?limit=10000');
-        let data = await request.json();
-        if (!data.success) {
-            let msg = data.msg;
-            if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
+
+    gatherData: async function () {
+        try {
+            const request = await fetch('./ds/view_artikelgruppen_einheit/read?limit=10000');
+            if (!request.ok) {
+                throw new Error('HTTP ' + request.status);
+            }
+            const data = await request.json();
+            if (!data.success) {
+                throw new Error(data.msg || 'Leider ist ein unbekannter Fehler aufgetreten.');
+            }
+            if (!Array.isArray(data.data)) {
+                throw new Error('Die Antwort enthält keine Einheitenliste.');
+            }
+            this.units = new Map(data.data.map(row => [String(row.gruppen_id), row.einheit]));
+        } catch (error) {
             Ext.toast({
-                html: msg,
+                html: 'Einheiten konnten nicht geladen werden: ' + Ext.String.htmlEncode(error.message),
                 title: 'Fehler',
                 width: 200,
                 align: 't'
             });
-            return;
-        }
-        if (!data.data || data.data.length == 0) {
-            return;
-        }
-        this.units = {};
-        for (let i = 0; i < data.data.length; i++) {
-            this.units[data.data[i].gruppen_id] = data.data[i].einheit;
         }
     },
-    calculate: function (rawRecord) {
-        if (typeof this.units == 'undefined') {
-            return -1;
-        }
-        return this.units[rawRecord.artikel] || 1;
-    },
-    /*
+
     convert: function (currentValue, record) {
-        let me = this;
-        let doQuery = true;
+        const value = this.callParent([currentValue]),
+            artikel = record.get('artikel'),
+            previous = this.articleByRecord.get(record);
 
-        console.log('Einheit convert start', record);
-        if (me.lastQuery != record.get('artikel'))
-            if (!Ext.isEmpty(record.get('artikel'))) {
-                if (typeof record.modified == 'undefined') return currentValue;
-                if (record.modified) {
-                    let type = encodeURIComponent(record.get('artikel'));
-                    let fn = async () => {
-                        let request = await fetch('./ds/view_artikelgruppen_einheit/read/' + type);
-                        if (!request.ok) {
-                            Ext.toast({
-                                html: 'Fehler beim Abrufen ' + type + ' Daten',
-                                title: 'Fehler',
-                                width: 200,
-                                align: 't'
-                            });
-                            return;
-                        }
-                        let data = await request.json();
-                        if (!data.success) {
-                            let msg = data.msg;
-                            if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-                            Ext.toast({
-                                html: msg,
-                                title: 'Fehler',
-                                width: 200,
-                                align: 't'
-                            });
-                            return;
-                        }
-                        if (!data.data || data.data.length == 0) {
-
-                            return;
-                        }
-                        me.lastQuery = record.get('artikel');
-                        record.set('einheit', data.data[0].einheit);
-                    };
-                    fn();
-                }
+        if (previous && previous.artikel === artikel) {
+            if (previous.pending && !this.isEqual(value, record.get(this.name))) {
+                previous.pending = false;
             }
-        return currentValue;
+            return value;
+        }
+
+        const state = { artikel: artikel, pending: false };
+        this.articleByRecord.set(record, state);
+        if (!previous || Ext.isEmpty(artikel)) {
+            return value;
+        }
+
+        const key = String(artikel);
+        if (this.units) {
+            return this.callParent([this.units.get(key) || 1]);
+        }
+
+        state.pending = true;
+        if (!this.unitsRequest) {
+            this.unitsRequest = this.gatherData().finally(() => {
+                this.unitsRequest = null;
+            });
+        }
+        this.unitsRequest.then(() => {
+            if (state.pending && this.units && this.articleByRecord.get(record) === state &&
+                record.get('artikel') === artikel) {
+                record.set(this.name, this.units.get(key) || 1);
+            }
+        });
+        return value;
     },
-    */
+
     critical: true,
     persist: true,
     depends: ['artikel'],
