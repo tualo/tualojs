@@ -11,7 +11,7 @@ Ext.define('Tualo.tualojs.data.calculation.field.ListenpreisVK', {
         let doQuery = true;
 
         //console.log('***ListenpreisVK convert start', currentValue, record);
-        if (me.lastQuery != record.get('artikel'))
+        if (me.lastQuery != record.get('id') + ' ' + record.get('artikel'))
             if (!Ext.isEmpty(record.get('artikel'))) {
                 if (typeof record.modified == 'undefined') return currentValue;
                 if (record.modified) {
@@ -50,7 +50,7 @@ Ext.define('Tualo.tualojs.data.calculation.field.ListenpreisVK', {
                             });
                             return;
                         }
-                        me.lastQuery = artikel;
+                        me.lastQuery = record.get('id') + ' ' + artikel;
 
 
                         record.set('listenpreis_vk', responseData.value * 1.0);
