@@ -15,6 +15,8 @@ Ext.define('Tualo.tualojs.data.calculation.field.SinglePriceMarkup', {
         /*
         if (data.markup_percent) {
             v += v * (parseFloat(data.markup_percent) / 100);
+
+            EK-Preis + Aufschlag = VK
         }*/
         return v;
     },

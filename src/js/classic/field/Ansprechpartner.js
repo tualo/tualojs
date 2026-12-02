@@ -106,7 +106,12 @@ Ext.define('Tualo.project.form.field.Anschprechpartner', {
                 if (fld.column.view.grid) return fld.column.view.grid.getSelection()[0];
             }
         } else {
-            if (fld.up('form')) return fld.up('form').getRecord();
+            console.log('tualo_job_ansprechpartner', 'getCurrentRecord', fld.up('form'));
+            try {
+                if (fld.up('form')) return fld.up('form').getRecord();
+            } catch (e) {
+                console.error(e);
+            }
         }
         return null;
     },
