@@ -1,8 +1,9 @@
 Ext.define('Tualo.tualojs.form.field.Margin', {
     extend: 'Ext.form.field.Number',
     alias: 'widget.tualo_calculation_margin',
-    requires: ['Ext.window.Window', 'Ext.window.MessageBox'],
+    requires: ['Ext.util.CSS', 'Ext.window.Window', 'Ext.window.MessageBox'],
 
+    cls: 'tualo-margin-editor',
     decimalSeparator: ',',
     decimalPrecision: 5,
 
@@ -11,7 +12,8 @@ Ext.define('Tualo.tualojs.form.field.Margin', {
             hidden: true
         },
         targetPrice: {
-            cls: 'fa-solid fa-calculator',
+            cls: 'tualo-margin-target-trigger',
+            bodyTpl: '<span class="fa-solid fa-calculator" aria-hidden="true" style="pointer-events:none;user-select:none"></span>',
             tooltip: 'Zielpreis eingeben',
             handler: function () {
                 this.promptTargetPrice();
@@ -75,6 +77,13 @@ Ext.define('Tualo.tualojs.form.field.Margin', {
                         dialog.close();
                     }
                 }]
+            }, function () {
+                Ext.util.CSS.createStyleSheet(
+                    '.tualo-margin-editor .' + Ext.baseCSSPrefix + 'form-trigger-wrap{table-layout:fixed}' +
+                    '.tualo-margin-editor .tualo-margin-target-trigger{text-align:center}' +
+                    '.tualo-margin-editor .tualo-margin-target-trigger::before{content:none}',
+                    'tualo-margin-editor-css'
+                );
             });
 
         dialog.show();
