@@ -21,6 +21,22 @@ Ext.define('Tualo.tualojs.form.field.Margin', {
         }
     },
 
+    initComponent: function () {
+        const styleId = 'tualo-margin-editor-css',
+            prefix = Ext.baseCSSPrefix;
+        if (!Ext.getDom(styleId)) {
+            Ext.util.CSS.createStyleSheet(
+                '.tualo-margin-editor .' + prefix + 'form-item-body{min-width:0;max-width:100%}' +
+                '.tualo-margin-editor .' + prefix + 'form-trigger-wrap{display:flex}' +
+                '.tualo-margin-editor .' + prefix + 'form-text-wrap{display:block;flex:1;min-width:0}' +
+                '.tualo-margin-editor .tualo-margin-target-trigger{display:flex;flex:none;align-items:center;justify-content:center}' +
+                '.tualo-margin-editor .tualo-margin-target-trigger::before{content:none}',
+                styleId
+            );
+        }
+        this.callParent(arguments);
+    },
+
     promptTargetPrice: function () {
         const editor = this.up('celleditor'),
             context = editor && editor.context;
@@ -77,13 +93,6 @@ Ext.define('Tualo.tualojs.form.field.Margin', {
                         dialog.close();
                     }
                 }]
-            }, function () {
-                Ext.util.CSS.createStyleSheet(
-                    '.tualo-margin-editor .' + Ext.baseCSSPrefix + 'form-trigger-wrap{table-layout:fixed}' +
-                    '.tualo-margin-editor .tualo-margin-target-trigger{text-align:center}' +
-                    '.tualo-margin-editor .tualo-margin-target-trigger::before{content:none}',
-                    'tualo-margin-editor-css'
-                );
             });
 
         dialog.show();
