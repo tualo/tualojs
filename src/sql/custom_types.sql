@@ -2258,3 +2258,21 @@ INSERT IGNORE INTO `custom_types`
     'Tualo',
     ''
 );
+
+INSERT IGNORE INTO `custom_types`
+(
+    id,
+    xtype_long_classic,
+    extendsxtype_classic,
+    name,
+    vendor,
+    description
+) VALUES
+(
+    'Tualo.tualojs.form.field.Margin',
+    'widget.tualo_calculation_margin',
+    'Ext.form.field.Number',
+    'Tualo.tualojs.form.field.Margin',
+    'Tualo',
+    'Aufschlag mit Zielpreis-Eingabe'
+);
