@@ -41,8 +41,8 @@ Ext.define('Tualo.tualojs.form.field.Margin', {
         const editor = this.up('celleditor'),
             context = editor && editor.context;
 
-        if (!context || context.field !== 'markup') {
-            Ext.Msg.alert('Zielpreis', 'Der Zielpreis kann nur beim Bearbeiten des Aufschlags eingegeben werden.');
+        if (!context || (context.field !== 'markup' && context.field !== 'epreis')) {
+            Ext.Msg.alert('Zielpreis', 'Der Zielpreis kann nur beim Bearbeiten des Aufschlags oder des Einkaufspreises eingegeben werden.');
             return;
         }
 
