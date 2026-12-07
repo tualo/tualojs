@@ -2276,3 +2276,42 @@ INSERT IGNORE INTO `custom_types`
     'Tualo',
     'Aufschlag mit Zielpreis-Eingabe'
 );
+
+
+
+insert
+    ignore into custom_types (
+        vendor,
+        name,
+        id,
+        xtype_long_classic,
+        extendsxtype_classic,
+        xtype_long_modern,
+        extendsxtype_modern
+    )
+values
+    (
+        "Tualo",
+        "Tualo.form.field.DatetimeDisplayField",
+        "Tualo.form.field.DatetimeDisplayField",
+        "widget.tualo_datetime_displayfield",
+        "Ext.form.field.Display",
+        "widget.textfield",
+        "Ext.field.Text"
+    ) on duplicate key
+update
+    id =
+values
+    (id),
+    xtype_long_classic =
+values
+    (xtype_long_classic),
+    extendsxtype_classic =
+values
+    (extendsxtype_classic),
+    name =
+values
+    (name),
+    vendor =
+values
+    (vendor);
