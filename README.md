@@ -4,13 +4,18 @@ essential ui components
 
 ## Datumsbereich
 
-`xtype: 'daterange'` (`Tualo.form.field.DateRange`) ist ein Formularfeld
+`xtype: 'tualo_daterange'` (`Tualo.form.field.DateRange`) ist ein Formularfeld
 mit zwei lokal formatierten Datumseingaben. Beispiel:
-`{ xtype: 'daterange', name: 'zeitraum', value: ['2026-12.01', '2026-12.31'] }`.
-Der Feldwert ist immer `[Beginn, Ende]` im Format `Y-m.d`; leere Positionen
+`{ xtype: 'tualo_daterange', name: 'zeitraum', value: ['2026-12-01', '2026-12-31'] }`.
+Der Feldwert ist immer `[Beginn, Ende]` im Format `valueFormat` (Standard: `Y-m-d`); leere Positionen
 sind `null`. Ein leerer Zeitraum ist standardmäßig erlaubt (`allowBlank: false`
 macht ihn zum Pflichtfeld). Ein nur teilweise ausgefüllter Zeitraum oder ein
 Ende vor dem Beginn ist ungültig.
+
+Beim Setzen des Werts können feste Datumswerte und relative Ausdrücke wie
+`['fdim,-2,month', 'ldim,-2,month']` gemischt werden. `Tualo.DateCalculator`
+berechnet beide Grenzen ausgehend vom selben lokalen Datum. `getValue()` und
+die Formularübermittlung liefern die berechneten Datumswerte, nicht die Ausdrücke.
 
 ## Kategorie in Kalkulationspositionen
 

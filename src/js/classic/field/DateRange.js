@@ -4,7 +4,8 @@ Ext.define('Tualo.form.field.DateRange', {
 
     requires: [
         'Ext.form.field.Date',
-        'Ext.layout.container.HBox'
+        'Ext.layout.container.HBox',
+        'Tualo.DateCalculator'
     ],
 
     mixins: {
@@ -19,7 +20,7 @@ Ext.define('Tualo.form.field.DateRange', {
 
     startLabel: 'Beginn',
     endLabel: 'Ende',
-    invalidValueText: 'Der Zeitraum muss aus zwei Datumswerten im Format Y-m.d bestehen.',
+    invalidValueText: 'Bitte geben Sie zwei Datumswerte oder gültige Datumsformeln an.',
     incompleteText: 'Bitte geben Sie Beginn und Ende an.',
     orderText: 'Das Ende darf nicht vor dem Beginn liegen.',
 
@@ -71,15 +72,20 @@ Ext.define('Tualo.form.field.DateRange', {
             return null;
         }
 
-        var dates = [];
+        var dates = [],
+            today = new Date();
         for (var i = 0; i < 2; i++) {
             var entry = value[i],
-                date = Ext.isString(entry) && Ext.Date.parse(entry, this.valueFormat, true);
+                isFormula = Tualo.DateCalculator.isFormula(entry),
+                date = isFormula
+                    ? Tualo.DateCalculator.calculate(entry, today)
+                    : Ext.isString(entry) && Ext.Date.parse(entry, this.valueFormat, true);
 
-            if (entry !== null && (!date || Ext.Date.format(date, this.valueFormat) !== entry)) {
+            if (entry !== null && (!date || !Number.isFinite(date.getTime()) ||
+                (!isFormula && Ext.Date.format(date, this.valueFormat) !== entry))) {
                 return null;
             }
-            dates.push(date || null);
+            dates.push(isFormula ? Ext.Date.clearTime(date) : date || null);
         }
         return dates;
     },
